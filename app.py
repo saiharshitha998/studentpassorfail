@@ -169,10 +169,10 @@ elif page == "🎯 Prediction":
 
         st.subheader("📝 Student Performance")
 
-        famsup = st.selectbox(
-            "Family Educational Support",
-            ["Yes", "No"]
-        )
+       famsup = st.selectbox(
+    "Family Educational Support",
+    ["yes", "no"]
+)
 
         G1 = st.slider(
             "First Period Grade (G1)",
@@ -190,10 +190,13 @@ elif page == "🎯 Prediction":
 
     st.write("")
 
-    if st.button("🚀 Predict Student Result", use_container_width=True):
+   if st.button("🚀 Predict Student Result", use_container_width=True):
 
-        # Encode Family Support
-        famsup_encoded = encoder.transform([famsup])[0]
+    # Convert to lowercase
+    famsup = famsup.lower()
+
+    # Encode Family Support
+    famsup_encoded = encoder.transform([famsup])[0]
 
         # Create DataFrame
         data = pd.DataFrame(
