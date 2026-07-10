@@ -17,11 +17,11 @@ st.set_page_config(
 # LOAD CSS
 # ---------------------------------------------------
 
-with open("style.css") as f:
-    st.markdown(
-        f"<style>{f.read()}</style>",
-        unsafe_allow_html=True
-    )
+try:
+    with open("style.css") as f:
+        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+except:
+    pass
 
 # ---------------------------------------------------
 # LOAD MODEL
@@ -44,12 +44,12 @@ st.sidebar.title("🎓 AI Student Prediction")
 
 page = st.sidebar.radio(
     "Navigation",
-    (
+    [
         "🏠 Home",
         "🎯 Prediction",
         "📊 Dashboard",
         "ℹ️ About"
-    )
+    ]
 )
 
 # ===================================================
@@ -68,43 +68,33 @@ if page == "🏠 Home":
 Predict whether a student is likely to **PASS** or **FAIL**
 using Artificial Intelligence and Machine Learning.
 
-This application is built using:
+### Technologies Used
 
-- 🤖 XGBoost Machine Learning
+- 🤖 Machine Learning
 - 🐍 Python
-- 📊 Streamlit
-- 📈 Plotly Dashboard
-
+- 🎈 Streamlit
+- 📊 Plotly Dashboard
 """)
 
-    col1,col2,col3=st.columns(3)
+    col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.metric(
-            "🎯 Accuracy",
-            "99.38%"
-        )
+        st.metric("🎯 Accuracy", "99.38%")
 
     with col2:
-        st.metric(
-            "👨‍🎓 Students",
-            len(df)
-        )
+        st.metric("👨‍🎓 Students", len(df))
 
     with col3:
-        st.metric(
-            "📚 Features",
-            "6"
-        )
+        st.metric("📚 Features", "6")
 
     st.markdown("---")
 
-    st.subheader("✨ Features")
+    st.subheader("✨ Project Features")
 
-    a,b,c=st.columns(3)
+    a, b, c = st.columns(3)
 
     with a:
-        st.success("🎯 Pass/Fail Prediction")
+        st.success("🎯 Student Prediction")
 
     with b:
         st.info("📊 Interactive Dashboard")
@@ -114,30 +104,34 @@ This application is built using:
 
     st.markdown("---")
 
-    st.subheader("📌 How it Works")
+    st.subheader("📌 How It Works")
 
     st.write("""
-1. Enter Student Details
+1️⃣ Enter Student Details
 
-2. Click Predict
+2️⃣ Click Predict
 
-3. AI Analyses Performance
+3️⃣ AI Analyses Student Performance
 
-4. Get Instant Result
+4️⃣ Get Instant Result
 """)
 
     st.balloons()
-
-# ===================================================
+    # ===================================================
 # PREDICTION PAGE
 # ===================================================
 
 elif page == "🎯 Prediction":
 
     st.title("🎯 Student Pass / Fail Prediction")
+
     st.markdown("---")
 
     left, right = st.columns(2)
+
+    # -----------------------------
+    # INPUTS
+    # -----------------------------
 
     with left:
 
@@ -153,9 +147,9 @@ elif page == "🎯 Prediction":
 
         failures = st.number_input(
             "Previous Failures",
-            0,
-            5,
-            0
+            min_value=0,
+            max_value=5,
+            value=0
         )
 
         absences = st.slider(
@@ -169,10 +163,10 @@ elif page == "🎯 Prediction":
 
         st.subheader("📝 Student Performance")
 
-       famsup = st.selectbox(
-    "Family Educational Support",
-    ["yes", "no"]
-)
+        famsup = st.selectbox(
+            "Family Educational Support",
+            ["yes", "no"]
+        )
 
         G1 = st.slider(
             "First Period Grade (G1)",
@@ -190,15 +184,14 @@ elif page == "🎯 Prediction":
 
     st.write("")
 
-   if st.button("🚀 Predict Student Result", use_container_width=True):
+    # -----------------------------
+    # PREDICT BUTTON
+    # -----------------------------
 
-    # Convert to lowercase
-    famsup = famsup.lower()
+    if st.button("🚀 Predict Student Result", use_container_width=True):
 
-    # Encode Family Support
-    famsup_encoded = encoder.transform([famsup])[0]
+        famsup_encoded = encoder.transform([famsup])[0]
 
-        # Create DataFrame
         data = pd.DataFrame(
             [[
                 studytime,
@@ -218,7 +211,6 @@ elif page == "🎯 Prediction":
             ]
         )
 
-        # Prediction
         prediction = model.predict(data)[0]
 
         probability = model.predict_proba(data)[0]
@@ -226,6 +218,8 @@ elif page == "🎯 Prediction":
         confidence = max(probability) * 100
 
         st.markdown("---")
+
+        st.subheader("Prediction Result")
 
         if prediction == 1:
 
@@ -238,20 +232,20 @@ elif page == "🎯 Prediction":
                 f"{confidence:.2f}%"
             )
 
-            st.markdown("## ✅ AI Recommendations")
+            st.markdown("### ✅ AI Recommendations")
 
             st.success("""
-✔ Continue the current study routine
+✔ Continue your current study routine
 
-✔ Attend classes regularly
+✔ Maintain regular attendance
 
 ✔ Practice previous year question papers
 
-✔ Revise weak subjects every week
+✔ Revise weak subjects weekly
 
-✔ Maintain consistent attendance
+✔ Stay consistent with assignments
 
-✔ Keep improving performance
+✔ Keep improving your academic performance
 """)
 
             st.balloons()
@@ -267,29 +261,29 @@ elif page == "🎯 Prediction":
                 f"{confidence:.2f}%"
             )
 
-            st.markdown("## ⚠ AI Recommendations")
+            st.markdown("### ⚠️ AI Recommendations")
 
             st.warning("""
-✔ Increase study time
+✔ Increase your weekly study time
 
-✔ Reduce absences
+✔ Reduce school absences
 
 ✔ Attend remedial classes
 
-✔ Revise daily
+✔ Revise difficult topics every day
 
-✔ Seek teacher guidance
+✔ Seek guidance from teachers
 
-✔ Focus on weak subjects first
+✔ Focus more on weak subjects
 """)
-
-# ===================================================
-# DASHBOARD
+            # ===================================================
+# DASHBOARD PAGE
 # ===================================================
 
 elif page == "📊 Dashboard":
 
     st.title("📊 Student Performance Dashboard")
+
     st.markdown("---")
 
     # -----------------------------
@@ -368,14 +362,14 @@ elif page == "📊 Dashboard":
     # Pass vs Fail Pie Chart
     # -----------------------------
 
-    df_dashboard = df.copy()
+    dashboard_df = df.copy()
 
-    df_dashboard["Result"] = df_dashboard["G2"].apply(
+    dashboard_df["Result"] = dashboard_df["G2"].apply(
         lambda x: "Pass" if x >= 10 else "Fail"
     )
 
     pie = px.pie(
-        df_dashboard,
+        dashboard_df,
         names="Result",
         title="🎯 Pass vs Fail Distribution",
         hole=0.45,
@@ -409,14 +403,14 @@ elif page == "📊 Dashboard":
     st.markdown("---")
 
     st.success("✅ Dashboard Loaded Successfully")
-
-# ===================================================
+    # ===================================================
 # ABOUT PAGE
 # ===================================================
 
 elif page == "ℹ️ About":
 
     st.title("ℹ️ About This Project")
+
     st.markdown("---")
 
     st.header("🎓 AI Student Pass/Fail Prediction System")
@@ -426,8 +420,8 @@ This project uses **Artificial Intelligence** and **Machine Learning**
 to predict whether a student is likely to **Pass** or **Fail**
 based on academic performance.
 
-The prediction is powered by an **XGBoost Classifier** trained on
-student performance data.
+The prediction is powered by a trained Machine Learning model
+using student performance data.
 """)
 
     st.markdown("---")
@@ -437,6 +431,7 @@ student performance data.
     col1, col2 = st.columns(2)
 
     with col1:
+
         st.success("""
 ✅ Python
 
@@ -448,12 +443,13 @@ student performance data.
 """)
 
     with col2:
+
         st.info("""
-✅ XGBoost
+✅ Machine Learning
 
 ✅ Joblib
 
-✅ Machine Learning
+✅ Scikit-learn
 
 ✅ HTML + CSS
 """)
@@ -465,20 +461,20 @@ student performance data.
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        st.metric("Total Students", len(df))
+        st.metric("👨‍🎓 Total Students", len(df))
 
     with c2:
-        st.metric("Input Features", 6)
+        st.metric("📋 Input Features", "6")
 
     with c3:
-        st.metric("Model Accuracy", "99.38%")
+        st.metric("🎯 Model Accuracy", "99.38%")
 
     st.markdown("---")
 
     st.subheader("📋 Input Features")
 
     st.write("""
-The AI model uses the following student details:
+The AI model predicts student performance using:
 
 • Weekly Study Time
 
@@ -495,20 +491,20 @@ The AI model uses the following student details:
 
     st.markdown("---")
 
-    st.subheader("🎯 Project Features")
+    st.subheader("✨ Project Features")
 
     st.success("""
-✔ Student Pass/Fail Prediction
-
-✔ AI-Based Recommendations
+✔ AI Student Pass/Fail Prediction
 
 ✔ Interactive Dashboard
 
-✔ Performance Visualization
+✔ Performance Analysis
 
-✔ Confidence Score
+✔ Prediction Confidence Score
 
-✔ Responsive User Interface
+✔ AI-Based Recommendations
+
+✔ User-Friendly Interface
 """)
 
     st.markdown("---")
@@ -518,13 +514,25 @@ The AI model uses the following student details:
     st.info("""
 **Developed by**
 
-Sai Harshitha
+**Sai Harshitha**
 
 Artificial Intelligence & Machine Learning Project
 
-Student Performance Prediction System
+AI Student Pass/Fail Prediction System
 """)
+    # ===================================================
+# FOOTER
+# ===================================================
 
-    st.markdown("---")
+st.markdown("---")
 
-    st.caption("© 2026 AI Student Pass/Fail Prediction System | Built with ❤️ using Streamlit")
+st.markdown(
+    """
+    <div style="text-align:center; color:gray; padding:15px;">
+        <h4>🎓 AI Student Pass/Fail Prediction System</h4>
+        <p>Developed by <b>Sai Harshitha</b></p>
+        <p>Artificial Intelligence & Machine Learning Project</p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
