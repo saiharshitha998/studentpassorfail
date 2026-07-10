@@ -215,7 +215,9 @@ elif page == "🎯 Prediction":
 
         probability = model.predict_proba(data)[0]
 
-        confidence = max(probability) * 100
+        confidence = float(max(probability) * 100)
+
+        progress_value = min(max(confidence / 100, 0.0), 1.0)
 
         st.markdown("---")
 
@@ -225,7 +227,7 @@ elif page == "🎯 Prediction":
 
             st.success("🎉 Student is likely to PASS")
 
-            st.progress(confidence / 100)
+            st.progress(progress_value)
 
             st.metric(
                 "Prediction Confidence",
@@ -254,7 +256,7 @@ elif page == "🎯 Prediction":
 
             st.error("❌ Student is likely to FAIL")
 
-            st.progress(confidence / 100)
+            st.progress(progress_value)
 
             st.metric(
                 "Prediction Confidence",
